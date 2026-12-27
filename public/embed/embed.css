@@ -1,0 +1,88 @@
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+body {
+  font-family: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei", "PingFang SC",
+    sans-serif;
+  color: #f1eee5;
+  -webkit-font-smoothing: antialiased;
+}
+
+#embedCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.embed-status {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 24px;
+  background: rgba(7, 10, 15, 0.86);
+  color: #9299a4;
+  font-size: 12px;
+  line-height: 1.65;
+  text-align: center;
+  backdrop-filter: blur(6px);
+}
+
+.embed-status[hidden] {
+  display: none;
+}
+
+.embed-status strong {
+  color: #f1eee5;
+  font-family: Georgia, "Songti SC", "SimSun", serif;
+  font-size: clamp(18px, 3.2vw, 25px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.embed-spinner {
+  width: 26px;
+  height: 26px;
+  margin-bottom: 3px;
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  border-top-color: #c8ff62;
+  border-radius: 50%;
+  animation: embed-orbit 850ms linear infinite;
+}
+
+.embed-status a {
+  margin-top: 7px;
+  padding: 7px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  color: #d5d9d7;
+  font-size: 11px;
+  text-decoration: none;
+}
+
+.embed-status a:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: #fff;
+}
+
+@keyframes embed-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .embed-spinner {
+    animation-duration: 2s;
+  }
+}

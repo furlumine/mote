@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mote · 最小网页接入示例</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+        background: #080a0f;
+        color: #f0ede4;
+      }
+      * { box-sizing: border-box; }
+      body {
+        min-height: 100vh;
+        margin: 0;
+        padding: 48px 24px;
+        background:
+          radial-gradient(800px 400px at 90% 0%, rgba(255, 128, 102, 0.11), transparent 60%),
+          #080a0f;
+      }
+      main { width: min(960px, 100%); margin: 0 auto; }
+      .eyebrow {
+        margin: 0 0 10px;
+        color: #a8b0bc;
+        font: 11px Consolas, monospace;
+        letter-spacing: 0.16em;
+      }
+      h1 {
+        max-width: 720px;
+        margin: 0 0 12px;
+        font: 500 clamp(34px, 6vw, 62px) / 1.08 Georgia, "Songti SC", serif;
+        letter-spacing: -0.035em;
+      }
+      h1 em { color: #c8ff62; font-weight: 400; }
+      .lead { max-width: 580px; margin: 0 0 28px; color: #949ca8; line-height: 1.8; }
+      #render { overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.13); border-radius: 20px; }
+      .bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 16px;
+      }
+      button, a {
+        padding: 10px 15px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.045);
+        color: #e8e9e4;
+        font: 500 13px "Segoe UI", "Microsoft YaHei", sans-serif;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      button:hover, a:hover { background: rgba(255, 255, 255, 0.09); }
+      .status { margin: 16px 0 0; color: #8f98a6; font: 12px/1.7 Consolas, monospace; overflow-wrap: anywhere; }
+      .status.error { color: #ff948d; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">MOTE · MINIMAL WEB EXAMPLE</p>
+      <h1>Your page only needs <em>one address.</em></h1>
+      <p class="lead">
+        这是一个真实可用的小网页。它向 Mote 提交场景，再把返回的嵌入地址放进页面；
+        粒子采样、运动和渲染仍然全部留在 Mote 服务里。
+      </p>
+
+      <div id="render" aria-label="Mote 粒子画布"></div>
+
+      <div class="bar">
+        <div>
+          <button id="changeButton" type="button" disabled>换一个示例动画（实时更新）</button>
+          <a id="studioLink" href="http://127.0.0.1:4317/studio" target="_blank" rel="noopener">打开工作台</a>
+        </div>
+        <span id="sceneLabel" class="status">正在请求 Mote…</span>
+      </div>
+      <p id="status" class="status" role="status">
+        提示：这个示例每次打开都会创建一个新场景，可在工作台的「场景库」删除。
+      </p>
+    </main>
+
+    <script>
+      // If you change Mote's port in .env, update this one line.
+      const MOTE_ORIGIN = location.protocol.startsWith("http")
+        ? location.origin
+        : "http://127.0.0.1:4317";
+      const samples = [
+        {
+          name: "波浪 · Neon Tide",
+          text: "NEON TIDE",
+          font: "sans",
+          motion: "wave",
+          from: "#c6ff5e",
+          to: "#4ed7ff",
+          background: "#060b14",
+        },
+        {
+          name: "呼吸 · Paper Breath",
+          text: "慢慢呼吸",
+          font: "serif",
+          motion: "pulse",
+          from: "#c84b31",
+          to: "#d9952f",
+          background: "#f3eadf",
+        },
+        {
+          name: "环绕 · Orbit Me",
+          text: "ORBIT ME",
+          font: "mono",
+          motion: "orbit",
+          from: "#8be9fd",
+          to: "#bd93f9",
+          background: "#07090f",
+        },
+        {
+          name: "涟漪 · Still Water",
+          text: "静水流深",
+          font: "serif",
+          motion: "ripple",
+          from: "#7ef9d0",
+          to: "#5aa9ff",
+          background: "#06131b",
+        },
+        {
+          name: "漂浮 · Hello, light.",
+          text: "Hello, light.",
+          font: "sans",
+          motion: "drift",
+          from: "#fff1b8",
+          to: "#ff8f70",
+          background: "#080b11",
+        },
+      ];
+      let sampleIndex = 0;
+      let renderController = null;
+
+      const status = document.getElementById("status");
+      const sceneLabel = document.getElementById("sceneLabel");
+      const changeButton = document.getElementById("changeButton");
+
+      function setStatus(message, isError) {
+        status.textContent = message;
+        status.classList.toggle("error", Boolean(isError));
+      }
+
+      function sceneFor(sample) {
+        return {
+          title: sample.name,
+          source: { kind: "text", text: sample.text, font: sample.font },
+          effect: {
+            type: "particles",
+            motion: sample.motion,
+            count: 3200,
+            speed: 0.55,
+            chaos: 0.75,
+            size: 1.8,
+            glow: 0.55,
+          },
+          colors: {
+            mode: "gradient",
+            from: sample.from,
+            to: sample.to,
+            angle: 35,
+          },
+          canvas: { width: 1200, height: 600, background: sample.background },
+          seed: 20261220,
+        };
+      }
+
+      function loadSdk() {
+        return new Promise(function (resolve, reject) {
+          const script = document.createElement("script");
+          script.src = MOTE_ORIGIN + "/sdk/mote.js";
+          script.onload = resolve;
+          script.onerror = function () {
+            reject(new Error("无法载入 Mote SDK。请确认服务运行在 " + MOTE_ORIGIN));
+          };
+          document.head.appendChild(script);
+        });
+      }
+
+      async function start() {
+        await loadSdk();
+        document.getElementById("studioLink").href = MOTE_ORIGIN + "/studio";
+        const scene = await Mote.createScene(sceneFor(samples[0]), { origin: MOTE_ORIGIN });
+        sceneLabel.textContent = scene.id + " · " + scene.embedUrl;
+        renderController = Mote.mount("#render", scene.embedUrl, {
+          origin: MOTE_ORIGIN,
+          aspectRatio: scene.canvas.width + " / " + scene.canvas.height,
+          title: "Mote 最小接入示例",
+        });
+        await renderController.ready;
+        changeButton.disabled = false;
+        setStatus("嵌入画布已就绪。点击上方按钮只会向 iframe 发送新的场景设置，不需要刷新页面。", false);
+      }
+
+      changeButton.addEventListener("click", async function () {
+        changeButton.disabled = true;
+        sampleIndex = (sampleIndex + 1) % samples.length;
+        try {
+          await renderController.setScene(sceneFor(samples[sampleIndex]));
+        setStatus("已实时更新为：" + samples[sampleIndex].name + "。每一种运动方式都可以在示例里换着看。", false);
+        } catch (error) {
+          setStatus(error.message, true);
+        } finally {
+          changeButton.disabled = false;
+        }
+      });
+
+      start().catch(function (error) {
+        setStatus(error.message, true);
+      });
+    </script>
+  </body>
+</html>

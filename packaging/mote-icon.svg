@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0.12" y1="0" x2="0.88" y2="1">
+      <stop offset="0" stop-color="#121a24"/>
+      <stop offset="0.52" stop-color="#0c1018"/>
+      <stop offset="1" stop-color="#080b11"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.16"/>
+      <stop offset="0.45" stop-color="#ffffff" stop-opacity="0.04"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#c8ff62" stop-opacity="0.17"/>
+      <stop offset="0.52" stop-color="#c8ff62" stop-opacity="0.055"/>
+      <stop offset="1" stop-color="#c8ff62" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mint" x1="0.12" y1="0.04" x2="0.86" y2="0.96">
+      <stop offset="0" stop-color="#e5ffa6"/>
+      <stop offset="0.46" stop-color="#c8ff62"/>
+      <stop offset="1" stop-color="#8be149"/>
+    </linearGradient>
+    <linearGradient id="coral" x1="0.1" y1="0.04" x2="0.88" y2="0.96">
+      <stop offset="0" stop-color="#ffc79a"/>
+      <stop offset="0.48" stop-color="#ff9a76"/>
+      <stop offset="1" stop-color="#ff7d63"/>
+    </linearGradient>
+    <linearGradient id="cream" x1="0.12" y1="0.04" x2="0.86" y2="0.96">
+      <stop offset="0" stop-color="#fff5df"/>
+      <stop offset="1" stop-color="#ddcba8"/>
+    </linearGradient>
+    <clipPath id="shape">
+      <rect width="1024" height="1024" rx="232"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#shape)">
+    <rect width="1024" height="1024" fill="url(#bg)"/>
+    <circle cx="540" cy="470" r="378" fill="url(#halo)"/>
+
+    <!-- A single mote with a short wake: five circles, no strokes. -->
+    <circle cx="730" cy="312" r="22" fill="url(#coral)"/>
+    <circle cx="540" cy="470" r="132" fill="url(#mint)"/>
+    <circle cx="392" cy="594" r="48" fill="url(#coral)"/>
+    <circle cx="314" cy="654" r="24" fill="url(#cream)"/>
+    <circle cx="260" cy="702" r="11" fill="#c8ff62"/>
+  </g>
+
+  <rect x="5" y="5" width="1014" height="1014" rx="227" fill="none" stroke="url(#rim)" stroke-width="2"/>
+</svg>

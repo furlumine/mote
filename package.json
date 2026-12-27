@@ -1,0 +1,19 @@
+{
+  "name": "mote-render-service",
+  "version": "0.2.0",
+  "private": true,
+  "description": "A local particle rendering service with a self-contained browser renderer for embedding directly in other programs.",
+  "type": "module",
+  "scripts": {
+    "start": "node server/main.mjs",
+    "build:embed": "node scripts/build-embed.mjs",
+    "test": "node --test",
+    "test:browser": "node tests/browser-smoke.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

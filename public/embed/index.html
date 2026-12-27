@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mote 粒子场景</title>
+    <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
+    <link rel="alternate icon" href="/favicon.ico" sizes="16x16 32x32 48x48" type="image/x-icon" />
+    <link rel="stylesheet" href="/embed/embed.css" />
+  </head>
+  <body>
+    <canvas id="embedCanvas" role="img" aria-label="Mote 粒子动画"></canvas>
+
+    <div class="embed-status" id="embedStatus" role="status">
+      <span class="embed-spinner" id="embedSpinner" aria-hidden="true"></span>
+      <strong id="embedTitle">正在点亮画布…</strong>
+      <span id="embedDetail">粒子正在赶来。</span>
+      <a id="embedLink" href="/studio" target="_blank" rel="noopener" hidden>
+        打开 Mote 工作台
+      </a>
+    </div>
+
+    <script type="module" src="/embed/embed.js"></script>
+  </body>
+</html>

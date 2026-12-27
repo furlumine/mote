@@ -1,0 +1,908 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Mote 光尘 — 把文字与图片变成可嵌入的粒子动画。"
+    />
+    <title>Mote · 粒子工作台</title>
+    <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
+    <link rel="alternate icon" href="/favicon.ico" sizes="16x16 32x32 48x48" type="image/x-icon" />
+    <link rel="stylesheet" href="/studio/studio.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#stageFrame">跳到实时预览</a>
+
+    <header class="topbar">
+      <div class="topbar-brand">
+        <a class="brand" href="/studio" aria-label="Mote 光尘 — 新建场景">
+          <img src="/favicon.svg?v=2" width="36" height="36" alt="" />
+          <span class="brand-word">MOTE</span>
+          <span class="brand-cn">光尘</span>
+        </a>
+      </div>
+
+      <div class="service-pill" title="此页面由本机运行的 Mote 服务提供">
+        <span class="status-dot" id="statusDot" aria-hidden="true"></span>
+        <span id="serviceStatus">正在连接本地服务…</span>
+      </div>
+
+      <nav class="topbar-nav" aria-label="服务导航">
+        <button class="btn btn-quiet" id="samplesOpen" type="button">动画示例</button>
+        <button class="btn btn-quiet" id="libraryOpen" type="button">
+          场景库
+          <span class="count-badge" id="libraryCount">0</span>
+        </button>
+        <button class="btn btn-quiet" id="helpOpen" type="button">接入说明</button>
+      </nav>
+    </header>
+
+    <main class="workspace">
+      <aside class="sidebar" aria-label="场景设置">
+        <div class="field title-field">
+          <label class="field-label" for="sceneTitle">场景名称</label>
+          <input
+            id="sceneTitle"
+            type="text"
+            maxlength="60"
+            value="未命名场景"
+            autocomplete="off"
+            placeholder="给它起个名字"
+          />
+        </div>
+
+        <section class="panel" aria-labelledby="contentHeading">
+          <header class="panel-head">
+            <span class="panel-num">01</span>
+            <h2 id="contentHeading">内容</h2>
+          </header>
+
+          <div class="segmented source-tabs" role="tablist" aria-label="内容类型">
+            <button
+              class="seg-btn is-active"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              data-source-tab="text"
+            >
+              文字
+            </button>
+            <button
+              class="seg-btn"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-source-tab="image"
+            >
+              图片
+            </button>
+          </div>
+
+          <div class="source-panel" id="textPanel">
+            <label class="field-label" for="sceneText">要散成粒子的文字</label>
+            <textarea
+              id="sceneText"
+              rows="2"
+              maxlength="240"
+              spellcheck="false"
+              data-font="serif"
+              aria-describedby="textCount"
+            >MOTE</textarea>
+            <div class="field-foot">
+              <span>支持多行与中文</span>
+              <span id="textCount">4 / 240</span>
+            </div>
+
+            <div class="font-picker">
+              <span class="field-label" id="fontLabel">字体</span>
+              <div class="font-options" role="group" aria-labelledby="fontLabel">
+                <button class="font-btn" type="button" data-font="sans" aria-pressed="false">
+                  <span class="font-sample sample-sans">Aa</span>
+                  <span>现代</span>
+                </button>
+                <button class="font-btn is-active" type="button" data-font="serif" aria-pressed="true">
+                  <span class="font-sample sample-serif">Aa</span>
+                  <span>衬线</span>
+                </button>
+                <button class="font-btn" type="button" data-font="mono" aria-pressed="false">
+                  <span class="font-sample sample-mono">Aa</span>
+                  <span>等宽</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="font-custom">
+              <label class="field-label" for="customFontSelect">自定义字体</label>
+              <div class="font-custom-row">
+                <select id="customFontSelect" aria-describedby="fontHint">
+                  <option value="">还没有上传字体</option>
+                </select>
+                <button class="btn btn-secondary btn-small" id="fontUploadButton" type="button">
+                  上传字体
+                </button>
+              </div>
+              <input
+                id="fontInput"
+                type="file"
+                accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2"
+                hidden
+              />
+              <p class="field-hint" id="fontHint">TTF · OTF · WOFF · WOFF2，最大 5 MB。字体只保存在这台电脑上。</p>
+              <p class="inline-error" id="fontError" role="alert" hidden></p>
+            </div>
+          </div>
+
+          <div class="source-panel" id="imagePanel" hidden>
+            <input
+              id="imageInput"
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/gif"
+              hidden
+            />
+            <button class="dropzone" id="dropzone" type="button">
+              <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+                <path
+                  d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14.5v3A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5v-3"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <span class="dropzone-title" id="dropzoneTitle">选择或拖入一张图片</span>
+              <span class="dropzone-note" id="dropzoneNote">PNG · JPG · WebP · GIF，最大 8 MB</span>
+            </button>
+            <div class="image-loaded" id="imageLoaded" hidden>
+              <img id="imagePreview" alt="已上传的图片预览" />
+              <div class="image-copy">
+                <strong id="imageName">image.png</strong>
+                <span id="imageMeta">已上传图片</span>
+              </div>
+              <button class="btn btn-quiet btn-small" id="replaceImage" type="button">
+                更换
+              </button>
+            </div>
+            <p class="inline-error" id="imageError" role="alert" hidden></p>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="motionHeading">
+          <header class="panel-head">
+            <span class="panel-num">02</span>
+            <h2 id="motionHeading">粒子与运动</h2>
+          </header>
+
+          <div class="motion-picker">
+            <label class="field-label" for="motionSelect">运动方式</label>
+            <select id="motionSelect" aria-describedby="motionHint">
+              <option value="drift">漂浮 · 缓慢游离</option>
+              <option value="wave">波浪 · 横向起伏</option>
+              <option value="orbit">环绕 · 各自旋转</option>
+              <option value="pulse">呼吸 · 向心缩放</option>
+              <option value="ripple">涟漪 · 同心扩散</option>
+              <option value="spiral">螺旋 · 整体旋转</option>
+              <option value="rain">雨落 · 纵向飘落</option>
+              <option value="bloom">绽放 · 向外舒展</option>
+            </select>
+            <p class="field-hint" id="motionHint">每一个粒子缓慢游走，保留清晰的轮廓。</p>
+          </div>
+
+          <div class="picker-row">
+            <div class="field picker-field">
+              <label class="field-label" for="shapeSelect">粒子形状</label>
+              <select id="shapeSelect">
+                <option value="dot">圆点</option>
+                <option value="square">方块</option>
+                <option value="diamond">菱形</option>
+                <option value="star">星形</option>
+              </select>
+            </div>
+            <div class="field picker-field">
+              <label class="field-label" for="canvasPreset">画布尺寸</label>
+              <select id="canvasPreset">
+                <option value="wide">横版 · 1200×600</option>
+                <option value="classic">经典 · 1000×750</option>
+                <option value="square">方图 · 900×900</option>
+                <option value="portrait">竖版 · 540×960</option>
+                <option value="custom" disabled>自定义尺寸</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="slider-list">
+            <div class="slider-row">
+              <div class="slider-top">
+                <label for="countRange">粒子数量</label>
+                <output id="countOutput" for="countRange">3,600</output>
+              </div>
+              <input
+                type="range"
+                id="countRange"
+                min="600"
+                max="8000"
+                step="100"
+                value="3600"
+                data-scene-range="effect.count"
+              />
+            </div>
+            <div class="slider-row">
+              <div class="slider-top">
+                <label for="speedRange">运动速度</label>
+                <output id="speedOutput" for="speedRange">0.45×</output>
+              </div>
+              <input
+                type="range"
+                id="speedRange"
+                min="0.1"
+                max="1.5"
+                step="0.05"
+                value="0.45"
+                data-scene-range="effect.speed"
+              />
+            </div>
+            <div class="slider-row">
+              <div class="slider-top">
+                <label for="chaosRange" id="chaosLabel">混乱程度</label>
+                <output id="chaosOutput" for="chaosRange">0.55</output>
+              </div>
+              <input
+                type="range"
+                id="chaosRange"
+                min="0"
+                max="1.5"
+                step="0.05"
+                value="0.55"
+                data-scene-range="effect.chaos"
+              />
+            </div>
+            <div class="slider-row">
+              <div class="slider-top">
+                <label for="sizeRange">粒子大小</label>
+                <output id="sizeOutput" for="sizeRange">1.8 px</output>
+              </div>
+              <input
+                type="range"
+                id="sizeRange"
+                min="0.6"
+                max="4"
+                step="0.1"
+                value="1.8"
+                data-scene-range="effect.size"
+              />
+            </div>
+            <div class="slider-row">
+              <div class="slider-top">
+                <label for="glowRange">粒子光晕</label>
+                <output id="glowOutput" for="glowRange">55%</output>
+              </div>
+              <input
+                type="range"
+                id="glowRange"
+                min="0"
+                max="1"
+                step="0.05"
+                value="0.55"
+                data-scene-range="effect.glow"
+              />
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="colorHeading">
+          <header class="panel-head">
+            <span class="panel-num">03</span>
+            <h2 id="colorHeading">色彩</h2>
+          </header>
+
+          <div class="segmented color-modes" role="group" aria-label="取色方式">
+            <button class="seg-btn" type="button" data-color-mode="original" aria-pressed="false">
+              原图
+            </button>
+            <button
+              class="seg-btn is-active"
+              type="button"
+              data-color-mode="gradient"
+              aria-pressed="true"
+            >
+              渐变
+            </button>
+            <button class="seg-btn" type="button" data-color-mode="solid" aria-pressed="false">
+              单色
+            </button>
+          </div>
+          <p class="field-hint" id="originalHint" hidden>
+            保留图片中每个取样像素的原始颜色。
+          </p>
+
+          <div id="gradientControls">
+            <div class="color-pair">
+              <label class="color-field">
+                <span>起点</span>
+                <span class="color-field-value">
+                  <input type="color" id="colorFrom" value="#c6ff5e" aria-label="渐变起点颜色" />
+                  <code id="colorFromHex">#c6ff5e</code>
+                </span>
+              </label>
+              <label class="color-field">
+                <span>终点</span>
+                <span class="color-field-value">
+                  <input type="color" id="colorTo" value="#ff8066" aria-label="渐变终点颜色" />
+                  <code id="colorToHex">#ff8066</code>
+                </span>
+              </label>
+            </div>
+
+            <div class="preset-line">
+              <span class="mini-label">快速配色</span>
+              <div class="preset-row" role="group" aria-label="渐变预设">
+                <button
+                  class="preset preset-lime is-active"
+                  type="button"
+                  data-preset="lime"
+                  aria-label="青柠日落"
+                  title="青柠日落"
+                ></button>
+                <button
+                  class="preset preset-aurora"
+                  type="button"
+                  data-preset="aurora"
+                  aria-label="极光"
+                  title="极光"
+                ></button>
+                <button
+                  class="preset preset-rose"
+                  type="button"
+                  data-preset="rose"
+                  aria-label="莓果金"
+                  title="莓果金"
+                ></button>
+                <button
+                  class="preset preset-ice"
+                  type="button"
+                  data-preset="ice"
+                  aria-label="冰川"
+                  title="冰川"
+                ></button>
+                <button
+                  class="preset preset-moon"
+                  type="button"
+                  data-preset="moon"
+                  aria-label="月白"
+                  title="月白"
+                ></button>
+              </div>
+            </div>
+
+            <div class="slider-row">
+              <div class="slider-top">
+                <label for="angleRange">渐变角度</label>
+                <output id="angleOutput" for="angleRange">35°</output>
+              </div>
+              <input
+                type="range"
+                id="angleRange"
+                min="0"
+                max="180"
+                step="1"
+                value="35"
+              />
+            </div>
+          </div>
+
+          <div id="solidControls" hidden>
+            <label class="color-field color-field-wide">
+              <span>粒子颜色</span>
+              <span class="color-field-value">
+                <input type="color" id="solidColor" value="#c6ff5e" aria-label="单色粒子颜色" />
+                <code id="solidColorHex">#c6ff5e</code>
+              </span>
+            </label>
+          </div>
+
+          <div class="bg-picker">
+            <span class="field-label">背景</span>
+            <div class="bg-options" role="group" aria-label="背景颜色">
+              <button class="bg-swatch" type="button" data-bg="transparent" aria-pressed="false">
+                <span class="swatch swatch-transparent" aria-hidden="true"></span>
+                <span>透明</span>
+              </button>
+              <button class="bg-swatch" type="button" data-bg="#080b11" aria-pressed="true">
+                <span class="swatch swatch-ink" aria-hidden="true"></span>
+                <span>墨黑</span>
+              </button>
+              <button class="bg-swatch" type="button" data-bg="#f3eadf" aria-pressed="false">
+                <span class="swatch swatch-paper" aria-hidden="true"></span>
+                <span>宣纸</span>
+              </button>
+              <label class="bg-swatch bg-custom">
+                <input type="color" id="bgColor" value="#162033" aria-label="自定义背景色" />
+                <span>自定义</span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <p class="sidebar-tip">
+          场景和图片只保存在这台电脑上。调整好之后，记得保存场景。
+        </p>
+      </aside>
+
+      <section class="stage-column" aria-label="场景预览与操作">
+        <header class="stage-head">
+          <div class="stage-heading">
+            <p class="eyebrow">LIVE CANVAS</p>
+            <div class="stage-title-row">
+              <h2 id="stageTitle">未命名场景</h2>
+              <span class="dirty-badge" id="dirtyBadge" hidden>未保存</span>
+            </div>
+          </div>
+          <div class="stage-actions">
+            <div class="history-actions" role="group" aria-label="历史记录">
+              <button
+                class="icon-btn"
+                id="undoButton"
+                type="button"
+                aria-label="撤销"
+                title="撤销（Ctrl+Z）"
+                disabled
+              >
+                <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+                  <path
+                    d="M7.2 3.6 3.8 7l3.4 3.4M4.2 7h6.1a3.2 3.2 0 0 1 0 6.4H8"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
+              <button
+                class="icon-btn"
+                id="redoButton"
+                type="button"
+                aria-label="重做"
+                title="重做（Ctrl+Shift+Z）"
+                disabled
+              >
+                <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+                  <path
+                    d="M8.8 3.6 12.2 7 8.8 10.4M11.8 7H5.7a3.2 3.2 0 0 0 0 6.4H8"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
+            </div>
+            <button class="btn btn-secondary" id="embedButton" type="button" disabled>
+              嵌入此场景
+            </button>
+            <button class="btn btn-primary" id="saveButton" type="button">
+              <span id="saveLabel">保存场景</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="stage-frame" id="stageFrame">
+          <canvas id="stageCanvas" role="img" aria-label="粒子场景预览"></canvas>
+
+          <div class="stage-loader" id="stageLoader">
+            <span class="loader-orbit" id="loaderOrbit" aria-hidden="true"></span>
+            <span id="loaderText">正在准备画布…</span>
+          </div>
+
+          <div class="stage-error" id="stageError" role="alert" hidden>
+            <strong>这张画布暂时没有显示出来</strong>
+            <span id="stageErrorText"></span>
+            <button class="btn btn-secondary btn-small" id="retryButton" type="button">
+              再试一次
+            </button>
+          </div>
+
+          <div class="frame-toolbar" role="toolbar" aria-label="画布控制">
+            <button
+              class="round-btn"
+              id="playButton"
+              type="button"
+              aria-label="暂停动画"
+              aria-pressed="false"
+              title="暂停动画（空格）"
+            >
+              <svg class="icon-pause" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                <rect x="3" y="2.5" width="3.3" height="11" rx="1" fill="currentColor" />
+                <rect x="9.7" y="2.5" width="3.3" height="11" rx="1" fill="currentColor" />
+              </svg>
+              <svg
+                class="icon-play"
+                viewBox="0 0 16 16"
+                width="14"
+                height="14"
+                aria-hidden="true"
+                hidden
+              >
+                <path d="M4.2 2.5 13 8l-8.8 5.5V2.5Z" fill="currentColor" />
+              </svg>
+            </button>
+            <button
+              class="text-tool"
+              id="scatterButton"
+              type="button"
+              title="换一组随机粒子并重新播散"
+            >
+              <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                <path
+                  d="M3 6.2h3.3c4.3 0 3.8 7.6 8 7.6H17M14.4 11.2 17 13.8l-2.6 2.6M3 13.8h2.2M14.5 3.4 17 6l-2.5 2.6"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <span>重新播散</span>
+            </button>
+            <span class="toolbar-rule" aria-hidden="true"></span>
+            <span class="toolbar-stat" id="particleStat">等待画布…</span>
+            <span class="toolbar-spacer"></span>
+            <span class="toolbar-res" id="resolutionStat">1200 × 600</span>
+            <button
+              class="toolbar-export"
+              id="videoButton"
+              type="button"
+              disabled
+              title="把动画录成 WebM 视频"
+            >
+              导出视频
+            </button>
+            <button class="toolbar-export" id="exportButton" type="button" disabled>
+              导出 PNG
+              <svg viewBox="0 0 18 18" width="14" height="14" aria-hidden="true">
+                <path
+                  d="M9 2.5v8.3m0 0 3-3m-3 3-3-3M3.5 12.5v1.8a1.2 1.2 0 0 0 1.2 1.2h8.6a1.2 1.2 0 0 0 1.2-1.2v-1.8"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="under-grid">
+          <section class="info-card connect-card" aria-labelledby="connectHeading">
+            <div class="info-card-top">
+              <span class="eyebrow">PLUG INTO ANY APP</span>
+              <span class="card-index">01</span>
+            </div>
+            <h3 id="connectHeading">你的应用，只要一个地址。</h3>
+            <p id="connectNote">
+              保存场景后，会生成一个可嵌入的地址。其他网页或桌面应用不需要包含渲染代码。
+            </p>
+            <div class="url-well">
+              <code id="embedUrlText">保存后生成嵌入地址</code>
+              <button
+                class="copy-btn"
+                id="copyUrlButton"
+                type="button"
+                aria-label="复制嵌入地址"
+                disabled
+              >
+                复制
+              </button>
+            </div>
+          </section>
+
+          <section class="info-card flow-card" aria-labelledby="flowHeading">
+            <div class="info-card-top">
+              <span class="eyebrow">HOW IT WORKS</span>
+              <h3 class="visually-hidden" id="flowHeading">接入方式</h3>
+              <span class="card-index">02</span>
+            </div>
+            <ol class="flow-list">
+              <li>
+                <span class="flow-number">1</span>
+                <div>
+                  <strong>提交场景</strong>
+                  <p>应用向 Mote 发送文字、图片和效果设置。</p>
+                </div>
+              </li>
+              <li>
+                <span class="flow-number">2</span>
+                <div>
+                  <strong>拿到地址</strong>
+                  <p>Mote 返回一个可访问的嵌入地址。</p>
+                </div>
+              </li>
+              <li>
+                <span class="flow-number">3</span>
+                <div>
+                  <strong>显示画布</strong>
+                  <p>网页用 iframe，桌面应用用内置浏览器。</p>
+                </div>
+              </li>
+            </ol>
+          </section>
+        </div>
+
+        <footer class="stage-footer">
+          <span>MOTE <span id="versionLabel">0.2.0</span></span>
+          <span>本地渲染服务 · 默认只在本机可访问</span>
+        </footer>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <dialog class="dialog" id="embedDialog" aria-labelledby="embedDialogTitle">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">READY TO EMBED</p>
+          <h2 id="embedDialogTitle">把这张画布带走。</h2>
+        </div>
+        <button class="close-btn" type="button" data-close-dialog aria-label="关闭">
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+            <path
+              d="m3 3 10 10M13 3 3 13"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <p class="dialog-lead">
+          这个场景已经保存。复制嵌入地址，或者把下面的代码交给你的网页。
+        </p>
+        <div class="embed-url-box">
+          <code id="embedDialogUrl"></code>
+          <button
+            class="copy-btn"
+            type="button"
+            data-copy-target="embedDialogUrl"
+            aria-label="复制嵌入地址"
+          >
+            复制地址
+          </button>
+        </div>
+        <div class="code-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span>HTML · 最直接</span>
+              <button
+                class="copy-btn"
+                type="button"
+                data-copy-target="iframeSnippet"
+                aria-label="复制 iframe 代码"
+              >
+                复制
+              </button>
+            </div>
+            <pre><code id="iframeSnippet"></code></pre>
+          </div>
+          <div class="code-card">
+            <div class="code-head">
+              <span>JavaScript SDK · 更省事</span>
+              <button
+                class="copy-btn"
+                type="button"
+                data-copy-target="sdkSnippet"
+                aria-label="复制 SDK 代码"
+              >
+                复制
+              </button>
+            </div>
+            <pre><code id="sdkSnippet"></code></pre>
+          </div>
+        </div>
+        <p class="dialog-note">
+          嵌入页显示的是最后一次保存的版本。修改设置后，需要再次保存场景才会更新。
+        </p>
+        <a class="btn btn-secondary" id="openEmbedLink" href="#" target="_blank" rel="noopener">
+          在新窗口打开嵌入页
+        </a>
+      </div>
+    </dialog>
+
+    <dialog class="dialog" id="videoDialog" aria-labelledby="videoDialogTitle">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">RECORD THE MOTION</p>
+          <h2 id="videoDialogTitle">把动画录成视频。</h2>
+        </div>
+        <button class="close-btn" type="button" data-close-dialog aria-label="关闭">
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+            <path
+              d="m3 3 10 10M13 3 3 13"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <p class="dialog-lead">
+          录下从第一帧开始的完整动画，导出为 WebM 视频。录制会实时进行，期间请保持这个窗口在前台。
+        </p>
+        <div class="field">
+          <span class="field-label">视频长度</span>
+          <div class="segmented" id="videoSecondsGroup" role="group" aria-label="视频长度">
+            <button class="seg-btn" type="button" data-video-seconds="3" aria-pressed="false">
+              3 秒
+            </button>
+            <button
+              class="seg-btn is-active"
+              type="button"
+              data-video-seconds="5"
+              aria-pressed="true"
+            >
+              5 秒
+            </button>
+            <button class="seg-btn" type="button" data-video-seconds="8" aria-pressed="false">
+              8 秒
+            </button>
+          </div>
+        </div>
+        <p class="dialog-note">
+          帧率 30 fps，分辨率与画布一致。透明背景在视频里会显示为墨黑色（#080b11）。
+        </p>
+        <p class="video-progress" id="videoProgressText" role="status" hidden></p>
+        <p class="inline-error" id="videoError" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button class="btn btn-secondary" type="button" data-close-dialog>取消</button>
+          <button class="btn btn-primary" id="startVideoButton" type="button">开始录制</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog class="dialog" id="helpDialog" aria-labelledby="helpDialogTitle">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">HOW TO CONNECT</p>
+          <h2 id="helpDialogTitle">其他程序怎样使用它？</h2>
+        </div>
+        <button class="close-btn" type="button" data-close-dialog aria-label="关闭">
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+            <path
+              d="m3 3 10 10M13 3 3 13"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <p class="dialog-lead">
+          Mote 把“怎么画”留在服务里。你的程序只需要提交设置，再把返回的网页地址显示出来。
+        </p>
+        <div class="help-steps">
+          <div class="help-step">
+            <span>01</span>
+            <div>
+              <strong>先保存一个场景</strong>
+              <p>在工作台调好文字、图片、颜色和运动，然后点击「保存场景」。</p>
+            </div>
+          </div>
+          <div class="help-step">
+            <span>02</span>
+            <div>
+              <strong>网页：粘贴 iframe，桌面程序：用内置网页控件打开地址</strong>
+              <p>地址形如 <code class="inline-code">/embed/sc_…</code>。完整的 iframe 与 SDK 代码可点「嵌入此场景」取得。</p>
+            </div>
+          </div>
+          <div class="help-step">
+            <span>03</span>
+            <div>
+              <strong>任何语言都可以通过 HTTP 建场景</strong>
+              <p>向 <code class="inline-code">POST /api/v1/scenes</code> 发送一段 JSON，就会得到场景编号和嵌入地址。</p>
+            </div>
+          </div>
+        </div>
+        <div class="code-card help-code">
+          <div class="code-head">
+            <span>最小请求示例 · JavaScript / Node.js</span>
+            <button
+              class="copy-btn"
+              type="button"
+              data-copy-target="helpCurl"
+              aria-label="复制 curl 示例"
+            >
+              复制
+            </button>
+          </div>
+          <pre><code id="helpCurl"></code></pre>
+        </div>
+        <p class="dialog-note">
+          完整说明在项目的 <code class="inline-code">README.md</code>、<code class="inline-code">docs/integrating.md</code> 和
+          <code class="inline-code">docs/api.md</code> 中。文件都在 Mote 的文件夹里。
+        </p>
+      </div>
+    </dialog>
+
+    <dialog class="dialog" id="libraryDialog" aria-labelledby="libraryTitle">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">YOUR SCENES</p>
+          <h2 id="libraryTitle">场景库</h2>
+        </div>
+        <button class="close-btn" type="button" data-close-dialog aria-label="关闭">
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+            <path
+              d="m3 3 10 10M13 3 3 13"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <p class="dialog-lead" id="libraryHint">这里保存着你创建过的场景。</p>
+        <div class="library-tools">
+          <button class="btn btn-secondary btn-small" id="importSceneButton" type="button">
+            导入 JSON
+          </button>
+          <button class="btn btn-secondary btn-small" id="exportSceneButton" type="button">
+            导出当前场景
+          </button>
+          <input
+            class="visually-hidden"
+            id="importSceneInput"
+            type="file"
+            accept=".json,application/json"
+            aria-label="选择场景 JSON 文件"
+            tabindex="-1"
+          />
+        </div>
+        <div class="library-list" id="libraryList">
+          <div class="empty-state">正在读取场景…</div>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog class="dialog dialog-samples" id="samplesDialog" aria-labelledby="samplesTitle">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">START FROM A SPARK</p>
+          <h2 id="samplesTitle">示例动画</h2>
+        </div>
+        <button class="close-btn" type="button" data-close-dialog aria-label="关闭">
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+            <path
+              d="m3 3 10 10M13 3 3 13"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <p class="dialog-lead">
+          挑一个喜欢的起点，它会完整载入编辑器。文字、字体、运动方式、粒子数量、速度和颜色都可以继续修改，不会覆盖你已保存的场景。
+        </p>
+        <div class="sample-grid" id="sampleGrid"></div>
+        <p class="dialog-note">
+          所有示例都是普通的可编辑场景。改动后点击「保存场景」就会成为你自己的新作品。
+        </p>
+      </div>
+    </dialog>
+
+    <script type="module" src="/studio/studio.js"></script>
+  </body>
+</html>

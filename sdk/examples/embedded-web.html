@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mote · Embedded renderer example</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0e14'/%3E%3Ccircle cx='24' cy='36' r='7' fill='%23c8ff62'/%3E%3Ccircle cx='38' cy='30' r='9' fill='%23ff8971'/%3E%3Ccircle cx='45' cy='44' r='4' fill='%23c8ff62'/%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei", sans-serif;
+        background: #07090d;
+        color: #f1eee5;
+      }
+      * { box-sizing: border-box; }
+      body {
+        min-height: 100vh;
+        margin: 0;
+        padding: 32px 22px 44px;
+        background:
+          radial-gradient(850px 420px at 90% -10%, rgba(255, 137, 113, 0.11), transparent 62%),
+          radial-gradient(720px 500px at 0% 110%, rgba(200, 255, 98, 0.075), transparent 64%),
+          #07090d;
+      }
+      main { width: min(1040px, 100%); margin: 0 auto; }
+      .top {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 38px;
+        color: #d4d9d8;
+        font: 600 12px/1.2 "Segoe UI", "Microsoft YaHei", sans-serif;
+        letter-spacing: 0.18em;
+      }
+      .mark {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #c8ff62, #ff8971);
+        box-shadow: 0 0 18px rgba(200, 255, 98, 0.38);
+      }
+      .top small { margin-left: 7px; color: #727c89; font: 10px Consolas, monospace; letter-spacing: 0.08em; }
+      .eyebrow {
+        margin: 0 0 12px;
+        color: #9ba3ae;
+        font: 11px Consolas, monospace;
+        letter-spacing: 0.15em;
+      }
+      h1 {
+        margin: 0 0 15px;
+        max-width: 800px;
+        font: 500 clamp(42px, 7vw, 78px) / 1.03 Georgia, "Songti SC", "SimSun", serif;
+        letter-spacing: -0.04em;
+      }
+      h1 em { color: #c8ff62; font-weight: 400; }
+      .lead {
+        max-width: 670px;
+        margin: 0 0 29px;
+        color: #929ba8;
+        font-size: 14px;
+        line-height: 1.85;
+      }
+      .lead code {
+        padding: 2px 6px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.04);
+        color: #d6dcd8;
+        font: 12px Consolas, monospace;
+      }
+      #art {
+        width: 100%;
+        border-radius: 20px;
+        box-shadow: 0 34px 80px -34px rgba(0, 0, 0, 0.9);
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin-top: 17px;
+      }
+      .sample-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-top: 11px;
+      }
+      .sample-list button {
+        min-height: 32px;
+        padding: 5px 11px;
+        border-radius: 999px;
+        font-size: 11px;
+      }
+      .sample-list button.is-active {
+        border-color: rgba(200, 255, 98, 0.5);
+        color: #c8ff62;
+      }
+      button {
+        min-height: 39px;
+        padding: 8px 15px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.045);
+        color: #e6e8e2;
+        font: 500 12px "Segoe UI", "Microsoft YaHei", sans-serif;
+        cursor: pointer;
+        transition: background 150ms ease, border-color 150ms ease, opacity 150ms ease;
+      }
+      button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.095); border-color: rgba(255, 255, 255, 0.25); }
+      button:disabled { opacity: 0.4; cursor: default; }
+      button.primary { border-color: transparent; background: #c8ff62; color: #0a0e05; font-weight: 700; }
+      button.primary:hover:not(:disabled) { background: #d6ff86; border-color: transparent; }
+      .status {
+        margin: 17px 0 0;
+        min-height: 20px;
+        color: #8e98a6;
+        font: 11px/1.7 Consolas, monospace;
+      }
+      .status.is-error { color: #ff978f; }
+      .facts {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 34px;
+      }
+      .fact {
+        padding: 15px 16px;
+        border: 1px solid rgba(255, 255, 255, 0.075);
+        border-radius: 14px;
+        background: rgba(15, 19, 27, 0.72);
+      }
+      .fact strong { display: block; margin-bottom: 5px; color: #d8dbd4; font-size: 12px; font-weight: 600; }
+      .fact span { color: #858e9a; font-size: 11px; line-height: 1.65; }
+      footer { margin-top: 27px; color: #5d6673; font: 10px Consolas, monospace; letter-spacing: 0.04em; }
+      @media (max-width: 700px) {
+        body { padding: 24px 14px 32px; }
+        .top { margin-bottom: 27px; }
+        .facts { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="top">
+        <span class="mark" aria-hidden="true"></span>
+        MOTE EMBED
+        <small>v0.2.0 · SELF-CONTAINED</small>
+      </div>
+
+      <p class="eyebrow">NO SERVER · NO IFRAME · ONE SCRIPT</p>
+      <h1>Mote, <em>embedded.</em></h1>
+      <p class="lead">
+        This is a plain local HTML file. There is no Mote server running behind it and no network
+        request is made to render the particles. The one file
+        <code>../embed/mote-embed.js</code> contains the sampler, palette, and particle engine,
+        and draws directly into this page.
+      </p>
+
+      <div id="art" aria-label="Embedded Mote particle scene"></div>
+
+      <div class="controls">
+        <button id="cycleButton" class="primary" type="button" disabled>Next sample</button>
+        <button id="imageButton" type="button" disabled>Try an image</button>
+        <button id="pauseButton" type="button" disabled>Pause</button>
+      </div>
+      <div class="sample-list" id="sampleList" aria-label="Editable sample scenes"></div>
+      <p class="status" id="status" role="status">Preparing the embedded renderer…</p>
+
+      <div class="facts">
+        <div class="fact">
+          <strong>No service to launch</strong>
+          <span>The host program owns the canvas. Nothing is installed globally, no port is opened.</span>
+        </div>
+        <div class="fact">
+          <strong>Normal JavaScript API</strong>
+          <span><code>MoteEmbed.mount(...)</code> returns a controller with <code>setScene()</code>, pause, replay, export, and destroy.</span>
+        </div>
+        <div class="fact">
+          <strong>For web-based programs</strong>
+          <span>Use it in websites, Electron/Tauri renderer pages, or any desktop WebView hosting local HTML.</span>
+        </div>
+      </div>
+
+      <footer>Open this file directly from disk to verify: the animation still runs without Mote.</footer>
+    </main>
+
+    <script src="../embed/mote-embed.js"></script>
+    <script>
+      const status = document.getElementById("status");
+      const cycleButton = document.getElementById("cycleButton");
+      const imageButton = document.getElementById("imageButton");
+      const pauseButton = document.getElementById("pauseButton");
+      const sampleList = document.getElementById("sampleList");
+
+      // Six complete, editable sample scenes. Click one, then change any field.
+      const samples = [
+        {
+          name: "Neon Tide",
+          scene: {
+            title: "Neon Tide",
+            source: { kind: "text", text: "NEON\nTIDE", font: "sans" },
+            effect: { type: "particles", motion: "wave", count: 4200, speed: 0.8, chaos: 0.9, size: 1.7, glow: 0.72 },
+            colors: { mode: "gradient", from: "#c6ff5e", to: "#4ed7ff", angle: 25 },
+            canvas: { width: 1200, height: 600, background: "#060b14" },
+            seed: 41001,
+          },
+        },
+        {
+          name: "Paper Breath",
+          scene: {
+            title: "Paper Breath",
+            source: { kind: "text", text: "慢慢\n呼吸", font: "serif" },
+            effect: { type: "particles", motion: "pulse", count: 3000, speed: 0.55, chaos: 0.7, size: 1.9, glow: 0.25 },
+            colors: { mode: "gradient", from: "#c84b31", to: "#d9952f", angle: 110 },
+            canvas: { width: 1200, height: 600, background: "#f3eadf" },
+            seed: 41002,
+          },
+        },
+        {
+          name: "Orbit Me",
+          scene: {
+            title: "Orbit Me",
+            source: { kind: "text", text: "ORBIT\nME", font: "mono" },
+            effect: { type: "particles", motion: "orbit", count: 4200, speed: 0.8, chaos: 1.05, size: 1.5, glow: 0.62 },
+            colors: { mode: "gradient", from: "#8be9fd", to: "#bd93f9", angle: 60 },
+            canvas: { width: 1200, height: 600, background: "#07090f" },
+            seed: 41003,
+          },
+        },
+        {
+          name: "Still Water",
+          scene: {
+            title: "Still Water",
+            source: { kind: "text", text: "静水流深", font: "serif" },
+            effect: { type: "particles", motion: "ripple", count: 4000, speed: 0.55, chaos: 0.82, size: 1.65, glow: 0.52 },
+            colors: { mode: "gradient", from: "#7ef9d0", to: "#5aa9ff", angle: 35 },
+            canvas: { width: 1200, height: 600, background: "#06131b" },
+            seed: 41004,
+          },
+        },
+        {
+          name: "Hello, light.",
+          scene: {
+            title: "Hello, light.",
+            source: { kind: "text", text: "Hello, light.", font: "serif" },
+            effect: { type: "particles", motion: "drift", count: 3600, speed: 0.45, chaos: 0.6, size: 1.8, glow: 0.6 },
+            colors: { mode: "gradient", from: "#fff1b8", to: "#ff8f70", angle: 30 },
+            canvas: { width: 1200, height: 600, background: "#080b11" },
+            seed: 20261220,
+          },
+        },
+        {
+          name: "Slow Mint",
+          scene: {
+            title: "Slow Mint",
+            source: { kind: "text", text: "take\nyour time", font: "sans" },
+            effect: { type: "particles", motion: "drift", count: 3400, speed: 0.28, chaos: 0.72, size: 2.0, glow: 0.5 },
+            colors: { mode: "gradient", from: "#9df5cf", to: "#ffc2a1", angle: 40 },
+            canvas: { width: 1200, height: 600, background: "#08120f" },
+            seed: 41012,
+          },
+        },
+      ];
+      let sampleIndex = 0;
+      let paused = false;
+
+      function heartDataUrl() {
+        // A data URL keeps the image button working when this page is opened
+        // directly from disk, where browsers restrict reading local files.
+        const width = 440;
+        const height = 380;
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext("2d");
+        const image = context.createImageData(width, height);
+        for (let y = 0; y < height; y += 1) {
+          for (let x = 0; x < width; x += 1) {
+            const nx = (x + 0.5 - width / 2) / (width * 0.3);
+            const ny = (height / 2 - (y + 0.5)) / (height * 0.3);
+            if (Math.pow(nx * nx + ny * ny - 1, 3) - nx * nx * Math.pow(ny, 3) > 0) continue;
+            const t = Math.min(1, Math.max(0, (x / width - 0.16) / 0.68));
+            const offset = (y * width + x) * 4;
+            image.data[offset] = 255;
+            image.data[offset + 1] = Math.round(80 + t * 145);
+            image.data[offset + 2] = Math.round(160 - t * 100);
+            image.data[offset + 3] = 255;
+          }
+        }
+        context.putImageData(image, 0, 0);
+        return canvas.toDataURL("image/png");
+      }
+
+      function setBusy(busy) {
+        cycleButton.disabled = busy;
+        imageButton.disabled = busy;
+        pauseButton.disabled = busy;
+      }
+
+      for (const [index, sample] of samples.entries()) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = sample.name;
+        button.dataset.sampleIndex = String(index);
+        button.disabled = true;
+        button.addEventListener("click", () => void showSample(index));
+        sampleList.append(button);
+      }
+
+      function markActiveSample() {
+        for (const button of sampleList.querySelectorAll("button")) {
+          const active = Number(button.dataset.sampleIndex) === sampleIndex;
+          button.classList.toggle("is-active", active);
+          button.setAttribute("aria-pressed", String(active));
+        }
+      }
+
+      async function showSample(index) {
+        if (document.querySelector("#sampleList button:disabled")) return;
+        setBusy(true);
+        sampleIndex = (index + samples.length) % samples.length;
+        const sample = samples[sampleIndex];
+        try {
+          await view.setScene(sample.scene);
+          markActiveSample();
+          status.textContent = `Sample: ${sample.name} · motion: ${sample.scene.effect.motion} · font: ${sample.scene.source.font}. Every field is editable.`;
+        } catch (error) {
+          status.classList.add("is-error");
+          status.textContent = "Could not update scene: " + error.message;
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      const view = MoteEmbed.mount("#art", samples[0].scene, {
+        aspectRatio: "2 / 1",
+        borderRadius: "20px",
+      });
+      view.canvas.id = "embeddedCanvas";
+
+      view.ready
+        .then(() => {
+          status.classList.remove("is-error");
+          setBusy(false);
+          for (const button of sampleList.querySelectorAll("button")) button.disabled = false;
+          markActiveSample();
+          status.textContent =
+            "Ready — pick a sample or change the words. Everything renders locally with mote-embed.js; no server or iframe.";
+        })
+        .catch((error) => {
+          status.classList.add("is-error");
+          status.textContent = "Embedded renderer failed: " + error.message;
+        });
+
+      cycleButton.addEventListener("click", () => void showSample(sampleIndex + 1));
+
+      imageButton.addEventListener("click", async () => {
+        setBusy(true);
+        try {
+          const src = location.protocol === "file:" ? heartDataUrl() : "assets/heart.png";
+          await view.setScene({
+            ...samples[0].scene,
+            title: "Embedded image",
+            source: { kind: "image", src },
+            colors: { mode: "original" },
+          });
+          markActiveSample();
+          status.textContent = "Embedded image sample — source.src accepts a same-origin path, CORS URL, or data URL.";
+        } catch (error) {
+          status.textContent = "Could not load image sample: " + error.message;
+        } finally {
+          setBusy(false);
+        }
+      });
+
+      pauseButton.addEventListener("click", () => {
+        paused = !paused;
+        if (paused) view.pause();
+        else view.play();
+        pauseButton.textContent = paused ? "Play" : "Pause";
+        status.textContent = paused ? "Paused." : "Playing.";
+      });
+    </script>
+  </body>
+</html>
